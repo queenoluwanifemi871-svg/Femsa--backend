@@ -15,6 +15,7 @@ window.fetch=async(u,o={})=>{
  }
  return oldFetch(u,o);
 };
+    document.addEventListener('click',e=>{let t=e.target.closest('button');if(!t||!t.textContent.includes('PAYSTACK'))return;e.preventDefault();e.stopImmediatePropagation();let a=[...document.querySelectorAll('input')].map(i=>+i.value).find(v=>v>=100)||300;let em=(window.firebase&&firebase.auth().currentUser&&firebase.auth().currentUser.email)||prompt('Enter email');PaystackPop.setup({key:'pk_live_98a5b4a0cfa24c613e76e1c4ada5cc30139661d0',email:em,amount:a*100,currency:'NGN',callback:r=>alert('Payment successful: '+r.reference),onClose:()=>alert('Payment cancelled')}).openIframe()},true);
   </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
