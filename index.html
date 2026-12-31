@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FEMSA</title>
+<meta name="theme-color" content="#E40000">
+<link rel="manifest" href="manifest.json">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff;max-width:480px;margin:auto}
+.page{display:none;padding:16px;padding-bottom:90px;min-height:100vh}
+.page.active{display:block}
+.logo-img{width:160px;display:block;margin:30px auto 10px}
+.top-logo{height:32px}
+h1{text-align:center}.sub{text-align:center;color:#666;font-size:13px;margin:8px 0 20px}
+.field{position:relative;margin:14px 0}
+.field label{position:absolute;top:-9px;left:12px;background:#fff;padding:0 5px;font-size:12px}
+.field input,.field select{width:100%;padding:15px 15px 15px 44px;border:1.5px solid #ddd;border-radius:12px;outline:none;background:#fff}
+.field input:focus{border-color:#E40000}
+.icon{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+.eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer}
+.redbtn{background:#E40000;color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-weight:700;margin-top:10px;cursor:pointer}
+.link{text-align:center;margin-top:14px}.link b{color:#E40000;cursor:pointer}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.wallet{background:#E40000;color:#fff;border-radius:18px;padding:16px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.svc{border:1px solid #eee;border-radius:14px;padding:12px 4px;text-align:center;font-size:11px;cursor:pointer;background:#fff}
+.svc span{font-size:22px;display:block}
+.slider{position:relative;border-radius:16px;overflow:hidden;margin-top:14px;height:210px;background:#FFE8E8}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.slider img.show{opacity:1}
+.dots{position:absolute;bottom:8px;left:0;right:0;text-align:center}
+.dots span{display:inline-block;width:8px;height:8px;background:#fff;border-radius:50%;margin:0 3px;opacity:.6}
+.dots span.on{opacity:1;background:#E40000}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;max-width:480px;margin:auto;z-index:99}
+.nav div{text-align:center;font-size:11px;color:#888;cursor:pointer}.nav div.on{color:#E40000}
+.netrow{display:flex;gap:8px;border:1.5px solid #FFC9C9;background:#FFF5F5;border-radius:14px;padding:10px}
+.net{flex:1;text-align:center;font-size:12px;padding:6px;border-radius:10px;cursor:pointer}.net.on{background:#fff;border:1px solid #E40000}
+.circle{width:42px;height:42px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.mtn{background:#FFCC00;color:#000}.airtel{background:#E40000}.glo{background:#00A651}.m9{background:#000}
+.note{background:#FFF9DB;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
+h3{margin:14px 0 8px}
+.back{cursor:pointer;font-size:20px}
+#installBtn{display:none;background:#000;color:#fff;border:none;width:100%;padding:14px;border-radius:12px;font-weight:700;margin-top:12px}
+.profile-card{background:#E40000;color:#fff;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.profile-ava{width:60px;height:60px;background:#fff;color:#E40000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex-shrink:0}
+.badge{background:rgba(255,255,255,.25);padding:3px 10px;border-radius:20px;font-size:11px;display:inline-block;margin-top:4px}
+.card-box{border:1px solid #eee;border-radius:14px;padding:6px 14px;margin-top:12px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f5f5f5;cursor:pointer}
+.row:last-child{border-bottom:none}
+.row-ic{width:38px;height:38px;background:#FFF0F0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.row small{color:#888;font-size:12px}
+.signout{width:100%;padding:14px;border:1.5px solid #E40000;color:#E40000;background:#fff;border-radius:12px;font-weight:700;margin-top:14px;cursor:pointer}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:flex-end}
+.sheet.open{display:flex}
+.sheet-box{background:#fff;width:100%;max-width:480px;margin:auto;border-radius:20px 20px 0 0;padding:16px;max-height:80vh;overflow:auto}
+.sheet-item{padding:14px;border-bottom:1px solid #f5f5f5;cursor:pointer;display:flex;justify-content:space-between}
+.sheet-item b{color:#E40000}
+</style>
+</head>
+<body>
+
+<div id="login" class="page active">
+  <img src="logo.png" class="logo-img">
+  <h1>Welcome back</h1>
+  <p class="sub">Sign in to continue managing your wallet and services.</p>
+  <button id="installBtn" onclick="installApp()">📱 INSTALL FEMSA APP</button>
+  <div class="field"><label>Email address</label><span class="icon">✉️</span><input id="loginEmail" placeholder="Enter your email"></div>
+  <div class="field"><label>Password</label><span class="icon">🔒</span><input type="password" id="pass" placeholder="Enter your password"><span class="eye" onclick="document.getElementById('pass').type=document.getElementById('pass').type==='password'?'text':'password'">👁️</span></div>
+  <p style="text-align:right;color:#E40000;font-size:13px;font-weight:700">Forgot password?</p>
+  <button class="redbtn" onclick="doLogin()">SIGN IN</button>
+  <p class="link">New to Femsa? <b onclick="show('register')">Create account</b></p>
+</div>
+
+<div id="register" class="page">
+  <img src="logo.png" class="logo-img">
+  <h1>Create Account</h1>
+  <p class="sub">Join FEMSA to buy data, airtime & pay bills.</p>
+  <div class="field"><label>Full Name</label><span class="icon">👤</span><input id="regName" placeholder="Enter your full name"></div>
+  <div class="field"><label>Email address</label><span class="icon">✉️</span><input id="regEmail" placeholder="Enter your email"></div>
+  <div class="field"><label>Phone Number</label><span class="icon">📞</span><input id="regPhone" placeholder="Enter phone number"></div>
+  <div class="field"><label>Password</label><span class="icon">🔒</span><input type="password" id="regPass" placeholder="Create password"></div>
+  <div class="field"><label>Transaction PIN (4 digits)</label><span class="icon">🔑</span><input id="regPin" maxlength="4" placeholder="e.g 1234"></div>
+  <button class="redbtn" onclick="doRegister()">CREATE ACCOUNT</button>
+  <p class="link">Already have account? <b onclick="show('login')">Sign In</b></p>
+</div>
+
+<div id="home" class="page">
+  <div class="topbar"><span>☰</span><img src="logo.png" class="top-logo"><span>🔔</span></div>
+  <div class="wallet">
+    <div>Hello, <span id="userName">👋</span></div><div style="font-size:12px">Wallet Balance 👁</div>
+    <h2 style="margin:6px 0" id="walletBal">₦0.00</h2>
+    <button style="background:#fff;color:#E40000;border:none;padding:8px 14px;border-radius:20px;font-weight:700" onclick="show('fund')">+ Add Money</button>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid rgba(255,255,255,.4);padding-top:12px;font-size:12px"><span onclick="show('more')">🏦 Withdraw<br>To bank account</span><span onclick="show('refer')">🎁 Referral & Bonus Balance<br><b>₦0.00</b></span></div>
+  </div>
+  <h3>Quick Services</h3>
+  <div class="grid">
+    <div class="svc" onclick="show('data')"><span>📶</span>Data</div>
+    <div class="svc" onclick="show('internet')"><span>🌐</span>Internet</div>
+    <div class="svc" onclick="show('airtime')"><span>📞</span>Airtime</div>
+    <div class="svc" onclick="show('talkmore')"><span>💬</span>Talk More Airtime</div>
+    <div class="svc" onclick="show('electricity')"><span>💡</span>Electricity</div>
+    <div class="svc" onclick="show('tv')"><span>📺</span>Cable TV</div>
+    <div class="svc" onclick="show('exam')"><span>🎓</span>Exam PIN</div>
+    <div class="svc" onclick="show('airtime2cash')"><span>💱</span>Airtime 2 Cash</div>
+    <div class="svc" onclick="show('betting')"><span>🎲</span>Betting</div>
+    <div class="svc" onclick="show('intl')"><span>🌍</span>International</div>
+    <div class="svc" onclick="show('esim')"><span>📱</span>eSIM</div>
+    <div class="svc" onclick="show('bulksms')"><span>💬</span>Bulk SMS</div>
+    <div class="svc" onclick="show('more')"><span>...</span>More</div>
+  </div>
+  <div class="slider" id="slider"><img src="slide-data.jpg" class="show"><img src="slide-chat.jpg"><img src="slide-earn.jpg"><img src="slide-talk.jpg"><div class="dots"><span class="on"></span><span></span><span></span><span></span></div></div>
+  <div style="background:#FFF0F0;padding:12px;border-radius:12px;margin-top:12px">🔔 <b>Updates For You</b><br>Welcome to FEMSA - Buy data at cheapest rate!</div>
+</div>
+
+<div id="fund" class="page">
+  <div class="topbar"><span class="back" onclick="show('home')">←</span><b>Add Money</b><span></span></div>
+  <h3>Enter Amount</h3>
+  <div class="field"><input id="fundAmt" placeholder="Enter Amount e.g 1000"></div>
+  <button class="redbtn" onclick="payWithPaystack()">FUND WITH PAYSTACK</button>
+</div>
+
+<div id="data" class="page">
+  <div class="topbar"><span class="back" onclick="show('home')">←</span><b>Data Topup</b><span></span></div>
+  <h3>Choose network</h3>
+  <div class="netrow" id="dataNets">
+    <div class="net on" onclick="pickDataNet(this,'mtn')"><div class="circle mtn">MTN</div>MTN</div>
+    <div class="net" onclick="pickDataNet(this,'airtel')"><div class="circle airtel">airtel</div>Airtel</div>
+    <div class="net" onclick="pickDataNet(this,'glo')"><div class="circle glo">glo</div>Glo</div>
+    <div class="net" onclick="pickDataNet(this,'etisalat')"><div class="circle m9">9</div>9mobile</div>
+  </div>
+  <h3>Select Data Category</h3><div class="field"><input id="catInput" readonly placeholder="Select Data Category" onclick="openCatSheet()" style="padding-left:15px;cursor:pointer"></div>
+  <h3>Select a data plan</h3><div class="field"><input id="planInput" readonly placeholder="Select a data plan" onclick="openPlanSheet()" style="padding-left:15px;cursor:pointer"></div>
+  <h3>Phone Number</h3><div class="field"><input id="dataPhone" placeholder="Enter Phone Number"></div>
+  <h3>Amount</h3><div class="field"><input id="amt" placeholder="Enter Amount" readonly></div>
+  <div style="display:flex;justify-content:space-between;margin:10px 0">Is it a ported number? <input type="checkbox"></div>
+  <div class="note">📒 <b>Note:</b> To check Data balance, Dial *323#</div>
+  <button class="redbtn" onclick="buyDataReal()">🛒 Buy Now</button>
+  <p id="dataMsg" style="text-align:center;margin-top:10px;font-size:13px"></p>
+</div>
+<div id="catSheet" class="sheet" onclick="if(event.target===this) closeSheet('catSheet')"><div class="sheet-box"><div style="display:flex;justify-content:space-between"><h3>Select Category</h3><span onclick="closeSheet('catSheet')" style="cursor:pointer">✕</span></div><div id="catList"></div></div></div>
+<div id="planSheet" class="sheet" onclick="if(event.target===this) closeSheet('planSheet')"><div class="sheet-box"><div style="display:flex;justify-content:space-between"><h3 id="planSheetTitle">Select Plan</h3><span onclick="closeSheet('planSheet')" style="cursor:pointer">✕</span></div><div id="planList"></div></div></div>
+
+<div id="airtime" class="page">
+  <div class="topbar"><span class="back" onclick="show('home')">←</span><b>Buy Airtime</b><span></span></div>
+  <h3>Choose network</h3><div class="netrow" id="airtimeNets"><div class="net" onclick="pickAirtimeNet(this,'etisalat')"><div class="circle m9">9</div>9mobile</div><div class="net on" onclick="pickAirtimeNet(this,'mtn')"><div class="circle mtn">MTN</div>MTN</div><div class="net" onclick="pickAirtimeNet(this,'airtel')"><div class="circle airtel">airtel</div>Airtel</div><div class="net" onclick="pickAirtimeNet(this,'glo')"><div class="circle glo">GLO</div>GLO</div></div>
+  <h3>Phone Number</h3><div class="field"><input id="airtimePhone" placeholder="Enter Phone Number"></div>
+  <h3>Amount</h3><div class="field"><input id="airtimeAmount" placeholder="Enter Amount"></div>
+  <p style="margin-top:8px">Charge: 3.6%</p><button class="redbtn" onclick="buyAirtimeReal()">Buy Now</button>
+  <p id="airtimeMsg" style="text-align:center;margin-top:10px;font-size:13px"></p>
+</div>
+
+<div id="talkmore" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Talk More Airtime</b><span></span></div><h3>Choose network</h3><div class="netrow"><div class="net on"><div class="circle mtn">MTN</div>MTN</div><div class="net"><div class="circle airtel">airtel</div>Airtel</div><div class="net"><div class="circle glo">Glo</div>Glo</div></div><h3>Phone Number</h3><div class="field"><input placeholder="Enter Phone Number"></div><h3>Amount</h3><div class="field"><input placeholder="Enter Amount"></div><button class="redbtn" onclick="show('home')">🛒 Buy Now</button></div>
+<div id="internet" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Buy Internet Plan</b><span></span></div><h3>Choose Provider</h3><div class="field"><select><option>Fibre X</option><option>Smile</option><option>Spectranet</option><option>Nitel</option></select></div><h3>Smart Number</h3><div class="field"><input placeholder="Enter Smart Number"></div><h3>Select Package</h3><div class="field"><select><option>FibreX 50Mbps - ₦29040</option><option>FibreX 100Mbps - ₦43550</option><option>FibreX 200Mbps - ₦67850</option></select></div><h3>Amount</h3><div class="field"><input placeholder="Enter Amount"></div><button class="redbtn" onclick="show('home')">🛒 Buy Now</button></div>
+<div id="electricity" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Electricity Bill</b><span></span></div><h3>Select Disco</h3><div class="field"><select><option>AEDC - Abuja</option><option>IKEDC - Ikeja</option><option>EKEDC - Eko</option></select></div><h3>Meter Number</h3><div class="field"><input placeholder="Enter Meter Number"></div><h3>Amount</h3><div class="field"><input placeholder="Enter Amount"></div><button class="redbtn" onclick="show('home')">🛒 Buy Now</button></div>
+<div id="tv" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>TV Subscription</b><span></span></div><div class="grid"><div class="svc"><span>📺</span>DSTV</div><div class="svc"><span>📺</span>GOTV</div><div class="svc"><span>📺</span>STARTIMES</div></div><h3>Card Number</h3><div class="field"><input placeholder="Enter Card Number"></div><button class="redbtn" onclick="show('home')">Pay Now</button></div>
+<div id="exam" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Exam PIN</b><span></span></div><h3>Select Exam</h3><div class="field"><select><option>WAEC</option><option>NECO</option><option>JAMB</option></select></div><button class="redbtn" onclick="show('home')">Buy Now</button></div>
+<div id="airtime2cash" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Airtime 2 Cash</b><span></span></div><h3>Network</h3><div class="field"><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div><h3>Amount</h3><div class="field"><input placeholder="Enter Amount"></div><button class="redbtn" onclick="show('home')">Convert Now</button></div>
+<div id="betting" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Betting</b><span></span></div><h3>Select Platform</h3><div class="field"><select><option>SportyBet</option><option>Bet9ja</option><option>1xBet</option></select></div><h3>Customer ID</h3><div class="field"><input placeholder="Enter Customer ID"></div><h3>Amount</h3><div class="field"><input placeholder="Enter Amount"></div><button class="redbtn" onclick="show('home')">Fund Now</button></div>
+<div id="intl" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>International</b><span></span></div><h3>Country</h3><div class="field"><select><option>Ghana</option><option>USA</option><option>UK</option></select></div><h3>Phone Number</h3><div class="field"><input placeholder="Enter phone number"></div><button class="redbtn" style="background:#ddd;color:#888">Continue</button></div>
+<div id="esim" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>eSIM</b><span></span></div><p style="margin-top:14px">Buy eSIM data.</p><button class="redbtn" onclick="show('home')">Continue</button></div>
+<div id="bulksms" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>BULK SMS</b><span></span></div><h3>Sender ID</h3><div class="field"><input placeholder="Enter Sender ID"></div><h3>Recipients</h3><div class="field"><input placeholder="Enter recipients"></div><h3>Message</h3><div class="field"><input placeholder="Enter Message"></div><button class="redbtn" onclick="show('home')">Send Now</button></div>
+<div id="more" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>More Services</b><span></span></div><div style="padding:14px;border:1px solid #eee;border-radius:12px;margin:8px 0" onclick="show('fund')">🏦 Withdraw to Bank ></div><div style="padding:14px;border:1px solid #eee;border-radius:12px;margin:8px 0" onclick="show('refer')">🔄 Transfer Bonus ></div></div>
+<div id="transactions" class="page"><div style="background:#E40000;color:#fff;padding:16px;border-radius:0 0 16px 16px"><b>Transaction History</b></div><p id="txList" style="text-align:center;color:#888;margin-top:30px">No transactions yet.</p></div>
+
+<div id="profile" class="page">
+  <div class="topbar"><b style="font-size:20px">Profile</b><span></span></div>
+  <div class="profile-card" style="margin-top:10px"><div class="profile-ava" id="profileAva">F</div><div><b id="profileName" style="font-size:18px">Your Name</b><br><small id="profileEmail" style="opacity:.9">your@email.com</small><br><span class="badge">Account Level: Agent</span></div></div>
+  <div class="card-box"><b>Personal Information</b>
+    <div class="row"><div class="row-ic">📞</div><div style="flex:1"><b>Phone number</b><br><small id="profilePhone">07000000000</small></div></div>
+    <div class="row"><div class="row-ic">✉️</div><div style="flex:1"><b>Email address</b><br><small id="profileEmail2">your@email.com</small></div></div>
+  </div>
+  <div class="card-box"><b>Account</b>
+    <div class="row"><div class="row-ic">👤</div><div style="flex:1"><b>Upgrade account</b><br><small>Unlock higher limits and more features</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">🏦</div><div style="flex:1"><b>Withdrawal bank</b><br><small>Manage your settlement account</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">🔒</div><div style="flex:1"><b>Change password</b><br><small>Keep your account secure</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">🔑</div><div style="flex:1"><b>Reset transaction PIN</b><br><small>Securely choose a new purchase PIN</small></div><span>›</span></div>
+  </div>
+  <div class="card-box"><b>Preferences & support</b>
+    <div class="row"><div class="row-ic">⚙️</div><div style="flex:1"><b>Appearance</b><br><small>Follow device</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">🎧</div><div style="flex:1"><b>Contact support</b><br><small>Get help from our team</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">💳</div><div style="flex:1"><b>Pricing</b><br><small>View current service charges</small></div><span>›</span></div>
+    <div class="row"><div class="row-ic">❓</div><div style="flex:1"><b>Frequently asked questions</b><br><small>Find quick answers</small></div><span>›</span></div>
+  </div>
+  <button class="signout" onclick="doLogout()">↩ SIGN OUT</button>
+</div>
+
+<div id="refer" class="page"><div class="topbar"><span class="back" onclick="show('home')">←</span><b>Refer & Earn</b><span></span></div><div style="background:#FFE8E8;padding:16px;border-radius:14px;margin-top:12px"><b>Share FEMSA. Earn real rewards.</b></div><h3>Your Referral Dashboard</h3><div style="border:1px solid #eee;padding:14px;border-radius:12px">REFERRAL BONUS BALANCE<h2>₦0.00</h2></div><h3>How it works</h3><p>1. Share your link<br>2. They complete their first ₦500 transaction<br>3. You both earn a ₦50 bonus</p></div>
+
+<div class="nav" id="nav" style="display:none">
+  <div onclick="show('home')">🏠<br>Home</div>
+  <div onclick="show('transactions')">🧾<br>Transactions</div>
+  <div onclick="show('home')">💬<br>Chat Us</div>
+  <div onclick="show('refer')">👥<br>Refer & Earn</div>
+  <div onclick="show('profile')">👤<br>Profile</div>
+</div>
+
+<script>
+//(function(){ let m={name:"FEMSA - Buy Data & Airtime",short_name:"FEMSA",start_url:".",display:"standalone",background_color:"#ffffff",theme_color:"#E40000",icons:[{src:"logo.png",sizes:"512x512",type:"image/png"}]}; let blob=new Blob([JSON.stringify(m)],{type:"application/json"}); document.getElementById("manifestLink").href=URL.createObjectURL(blob); })();
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBXqKO617mbJy8bPPy1d52Fpef4DUnpkjU",
+  authDomain: "femsa-287c9.firebaseapp.com",
+  projectId: "femsa-287c9",
+  storageBucket: "femsa-287c9.firebasestorage.app",
+  messagingSenderId: "814996152922",
+  appId: "1:814996152922:web:500d972e9c6e68a6a86e63"
+};
+const VTPASS_API_KEY = "b88e5f26469bacb6ce3ed5fb613cc898";
+const VTPASS_PUBLIC_KEY = "PK_8874e76250b0de57b797bac62b43eee7bd7647651ab";
+const VTPASS_SECRET_KEY = "SK_2024b3b91c741747ea5dee968c5165a2f59e8c864ff";
+const PAYSTACK_PUBLIC_KEY = "pk_live_98a5b4a0cfa24c613e76e1c4ada5cc30139661d0";
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let currentUserData = null;
+let currentWallet = 0;
+
+function show(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.getElementById('nav').style.display=(id==='login'||id==='register')?'none':'flex'; window.scrollTo(0,0); }
+function updateWalletShow(){ let el=document.getElementById('walletBal'); if(el) el.innerText='₦'+currentWallet.toFixed(2); }
+function fillProfile(data){
+  currentUserData=data; currentWallet=data.balance||0; updateWalletShow();
+  document.getElementById('userName').innerText=data.name;
+  document.getElementById('profileName').innerText=data.name;
+  document.getElementById('profileEmail').innerText=data.email;
+  document.getElementById('profileEmail2').innerText=data.email;
+  document.getElementById('profilePhone').innerText=data.phone||'';
+  document.getElementById('profileAva').innerText=data.name.charAt(0).toUpperCase();
+}
+async function doRegister(){
+  let name=document.getElementById('regName').value, email=document.getElementById('regEmail').value, phone=document.getElementById('regPhone').value, pass=document.getElementById('regPass').value, pin=document.getElementById('regPin').value;
+  if(!name||!email||!pass){ alert('Fill all'); return; }
+  try{
+    let cred = await auth.createUserWithEmailAndPassword(email, pass);
+    let data = {name,email,phone,pin,balance:0,createdAt:new Date().toISOString()};
+    await db.collection('users').doc(cred.user.uid).set(data);
+    alert('Account created in Cloud! Now login'); show('login');
+  }catch(e){ alert('Cloud error: '+e.message); }
+}
+async function doLogin(){
+  let email=document.getElementById('loginEmail').value, pass=document.getElementById('pass').value;
+  try{
+    let cred = await auth.signInWithEmailAndPassword(email, pass);
+    let doc = await db.collection('users').doc(cred.user.uid).get();
+    if(doc.exists){ fillProfile(doc.data()); show('home'); } else { alert('Account no found in Cloud. Register first.'); }
+  }catch(e){ alert('Login error: '+e.message); }
+}
+async function doLogout(){ await auth.signOut(); currentUserData=null; currentWallet=0; show('login'); }
+auth.onAuthStateChanged(async (user)=>{
+  if(user){
+    let doc = await db.collection('users').doc(user.uid).get();
+    if(doc.exists){ fillProfile(doc.data()); show('home'); }
+  }
+});
+async function saveWalletToCloud(newBal){
+  currentWallet=newBal; updateWalletShow();
+  let user = auth.currentUser;
+  if(user){ await db.collection('users').doc(user.uid).update({balance:newBal}); }
+}
+async function saveTxToCloud(tx){
+  let user = auth.currentUser;
+  if(user){ await db.collection('users').doc(user.uid).collection('transactions').add(tx); }
+}
+
+let selectedAirtimeNet='mtn', selectedDataNet='mtn', selectedCat='', selectedPlan=null;
+function pickAirtimeNet(el,net){ document.querySelectorAll('#airtimeNets .net').forEach(n=>n.classList.remove('on')); el.classList.add('on'); selectedAirtimeNet=net; }
+function pickDataNet(el,net){ document.querySelectorAll('#dataNets .net').forEach(n=>n.classList.remove('on')); el.classList.add('on'); selectedDataNet=net; selectedCat=''; selectedPlan=null; document.getElementById('catInput').value=''; document.getElementById('planInput').value=''; document.getElementById('amt').value=''; }
+
+const DATA_CATS = { mtn:[{name:'SPECIAL',count:15},{name:'AWOOF',count:4},{name:'SMART',count:24},{name:'SME',count:8},{name:'FIBER X',count:5},{name:'SOCIAL',count:8},{name:'DIRECT PLAN',count:52},{name:'BROADBAND',count:12}], airtel:[{name:'AWOOF',count:10},{name:'SPECIAL / CG',count:8},{name:'DIRECT PLAN',count:36},{name:'BROADBAND',count:14}], glo:[{name:'AWOOF (HOT)',count:9},{name:'SPECIAL / CG',count:7},{name:'SMART',count:6},{name:'DIRECT PLAN',count:29}], etisalat:[{name:'SPECIAL',count:18}] };
+const DATA_PLANS = {
+  'mtn-SPECIAL': [{name:'500MB - 7 days',price:290,code:'mtn-500mb-special'},{name:'1GB - 7 days',price:440,code:'mtn-1gb-special'},{name:'1.5GB - 7 days',price:650,code:'mtn-1.5gb-special'},{name:'2GB - 7 days',price:880,code:'mtn-2gb-special'},{name:'3GB - 7 days',price:1300,code:'mtn-3gb-special'},{name:'5GB - 7 days',price:2100,code:'mtn-5gb-special'},{name:'10GB - 7 days',price:4000,code:'mtn-10gb-special'},{name:'20GB - 30 days',price:7000,code:'mtn-20gb-special'}],
+  'mtn-AWOOF': [{name:'1.5GB - 7 days - AWOOF',price:600,code:'mtn-1.5gb-awoof'},{name:'3GB - 7 days - AWOOF',price:1200,code:'mtn-3gb-awoof'}],
+  'mtn-SMART': [{name:'500MB - SMART - 30 days',price:250,code:'mtn-500mb-smart'},{name:'1GB - SMART - 30 days',price:480,code:'mtn-1gb-smart'},{name:'2GB - SMART - 30 days',price:950,code:'mtn-2gb-smart'}],
+  'mtn-SME': [{name:'500MB - SME - 30 days',price:482,code:'mtn-500mb-sme'},{name:'1GB - SME - 30 days',price:774,code:'mtn-1gb-sme'},{name:'2GB - SME - 30 days',price:1548,code:'mtn-2gb-sme'},{name:'5GB - SME - 30 days',price:3870,code:'mtn-5gb-sme'}],
+  'mtn-FIBER X': [{name:'FibreX 50Mbps - 30 days',price:29040,code:'mtn-fibrex-50'},{name:'FibreX 100Mbps - 30 days',price:43550,code:'mtn-fibrex-100'}],
+  'mtn-SOCIAL': [{name:'WhatsApp 1GB - 30 days',price:200,code:'mtn-social-whatsapp'}],
+  'mtn-DIRECT PLAN': [{name:'1GB - Direct - 30 days',price:1000,code:'mtn-1gb-direct'}],
+  'mtn-BROADBAND': [{name:'10GB Broadband - 30 days',price:5000,code:'mtn-10gb-bb'}],
+  'airtel-AWOOF': [{name:'1GB - AWOOF - 7 days',price:500,code:'airtel-1gb-awoof'}],
+  'airtel-SPECIAL / CG': [{name:'1GB - CG - 30 days',price:450,code:'airtel-1gb-cg'}],
+  'airtel-DIRECT PLAN': [{name:'1GB - Direct - 30 days',price:1000,code:'airtel-1gb-direct'}],
+  'airtel-BROADBAND': [{name:'10GB Broadband - 30 days',price:5000,code:'airtel-10gb-bb'}],
+  'glo-AWOOF (HOT)': [{name:'1GB - AWOOF - 7 days',price:400,code:'glo-1gb-awoof'}],
+  'glo-SPECIAL / CG': [{name:'1GB - CG - 30 days',price:350,code:'glo-1gb-cg'}],
+  'glo-SMART': [{name:'1GB - SMART - 30 days',price:500,code:'glo-1gb-smart'}],
+  'glo-DIRECT PLAN': [{name:'1GB - Direct - 30 days',price:1000,code:'glo-1gb-direct'}],
+  'etisalat-SPECIAL': [{name:'1GB - 9mobile - 30 days',price:600,code:'9mobile-1gb-special'}]
+};
+function openCatSheet(){ let cats=DATA_CATS[selectedDataNet]||[]; let html=''; cats.forEach(c=>{ html+='<div class="sheet-item" onclick="pickCat(\''+c.name+'\')"><span>'+c.name+'</span><b>'+c.count+' plans</b></div>'; }); document.getElementById('catList').innerHTML=html; document.getElementById('catSheet').classList.add('open'); }
+function pickCat(cat){ selectedCat=cat; selectedPlan=null; document.getElementById('catInput').value=cat; document.getElementById('planInput').value=''; document.getElementById('amt').value=''; closeSheet('catSheet'); }
+function openPlanSheet(){ if(!selectedCat){ alert('Pick Category first'); return; } let plans=DATA_PLANS[selectedDataNet+'-'+selectedCat]||[]; document.getElementById('planSheetTitle').innerText=selectedCat+' - '+plans.length+' plans'; let html=''; plans.forEach((p,i)=>{ html+='<div class="sheet-item" onclick="pickPlan('+i+')"><span>'+p.name+'</span><b>₦'+p.price+'</b></div>'; }); document.getElementById('planList').innerHTML=html; document.getElementById('planSheet').classList.add('open'); }
+function pickPlan(i){ let plans=DATA_PLANS[selectedDataNet+'-'+selectedCat]; selectedPlan=plans[i]; document.getElementById('planInput').value=selectedPlan.name; document.getElementById('amt').value=selectedPlan.price; closeSheet('planSheet'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+
+function payWithPaystack(){
+  let amt=document.getElementById('fundAmt').value;
+  let user=auth.currentUser;
+  if(!user){ alert('Login first before you fund'); return; }
+  if(!amt||amt<100){ alert('Enter amount 100 and above'); return; }
+  if(PAYSTACK_PUBLIC_KEY.includes('PASTE')){ alert('Put Paystack Public Key for top first'); return; }
+  let handler=PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:currentUserData?currentUserData.email:'customer@femsa.com',amount:amt*100,currency:'NGN',callback:async function(res){ alert('Payment successful! Ref: '+res.reference); await saveWalletToCloud(currentWallet+parseFloat(amt)); await saveTxToCloud({type:'Fund Wallet',amount:parseFloat(amt),date:new Date().toLocaleString(),ref:res.reference}); show('home'); },onClose:function(){ alert('You close am, no money add'); }}); handler.openIframe();
+}
+let deferredPrompt=null; window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block'; }); function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('For iPhone: Tap Share > Add to Home Screen. For Android: Tap 3 dots > Add to Home Screen'); } }
+
+async function buyAirtimeReal(){
+  let phone=document.getElementById('airtimePhone').value.trim(); let amount=document.getElementById('airtimeAmount').value.trim(); let msg=document.getElementById('airtimeMsg');
+  if(!auth.currentUser){ alert('Login first'); return; }
+  if(!phone||!amount){ alert('Enter phone and amount'); return; }
+  if(VTPASS_API_KEY.includes('PASTE')){ alert('Put VTpass keys for top first'); return; }
+  if(!confirm('Buy ₦'+amount+' '+selectedAirtimeNet.toUpperCase()+' airtime for '+phone+'?')) return;
+  msg.innerText='Sending... wait small...'; let request_id=new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14)+Math.floor(1000+Math.random()*9000);
+  try{ let res=await fetch('https://vtpass.com/api/pay',{method:'POST',headers:{'Content-Type':'application/json','api-key':VTPASS_API_KEY,'secret-key':VTPASS_SECRET_KEY,'public-key':VTPASS_PUBLIC_KEY},body:JSON.stringify({request_id,serviceID:selectedAirtimeNet,billersCode:phone,variation_code:'',amount:amount,phone:phone})}); let data=await res.json(); if(data.code==='000'){ await saveWalletToCloud(Math.max(0,currentWallet-parseFloat(amount))); await saveTxToCloud({type:'Airtime '+selectedAirtimeNet,phone,amount:parseFloat(amount),date:new Date().toLocaleString()}); msg.innerText='✅ SUCCESS! Airtime sent!'; alert('SUCCESS! Airtime sent!'); } else { msg.innerText='❌ '+(data.response_description||'Failed'); alert('VTpass say: '+(data.response_description||JSON.stringify(data))); } }catch(e){ msg.innerText='Network error'; alert('Network error'); }
+}
+async function buyDataReal(){
+  let phone=document.getElementById('dataPhone').value.trim(); let amount=document.getElementById('amt').value.trim(); let msg=document.getElementById('dataMsg');
+  if(!auth.currentUser){ alert('Login first'); return; }
+  if(!selectedCat){ alert('Pick Data Category first'); return; } if(!selectedPlan){ alert('Pick a data plan first'); return; } if(!phone||!amount){ alert('Enter phone and pick plan'); return; }
+  if(VTPASS_API_KEY.includes('PASTE')){ alert('Put VTpass keys for top first'); return; }
+  if(!confirm('Buy '+selectedPlan.name+' for '+phone+' - ₦'+amount+'?')) return;
+  msg.innerText='Sending data... wait small...';
+  let serviceID=selectedDataNet==='mtn'?'mtn-data':selectedDataNet==='airtel'?'airtel-data':selectedDataNet==='glo'?'glo-data':'etisalat-data';
+  let request_id=new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14)+Math.floor(1000+Math.random()*9000);
+  try{ let res=await fetch('https://vtpass.com/api/pay',{method:'POST',headers:{'Content-Type':'application/json','api-key':VTPASS_API_KEY,'secret-key':VTPASS_SECRET_KEY,'public-key':VTPASS_PUBLIC_KEY},body:JSON.stringify({request_id,serviceID,billersCode:phone,variation_code:selectedPlan.code,amount:amount,phone:phone})}); let data=await res.json(); if(data.code==='000'){ await saveWalletToCloud(Math.max(0,currentWallet-parseFloat(amount))); await saveTxToCloud({type:'Data '+selectedPlan.name,phone,amount:parseFloat(amount),date:new Date().toLocaleString()}); msg.innerText='✅ SUCCESS! Data sent!'; alert('SUCCESS! Data sent!'); } else { msg.innerText='❌ '+(data.response_description||'Failed'); alert('VTpass say: '+(data.response_description||JSON.stringify(data))); } }catch(e){ msg.innerText='Network error'; alert('Network error'); }
+}
+let sIdx=0; setInterval(()=>{ let imgs=document.querySelectorAll('#slider img'); let dots=document.querySelectorAll('.dots span'); if(!imgs.length) return; imgs.forEach(i=>i.classList.remove('show')); dots.forEach(d=>d.classList.remove('on')); sIdx=(sIdx+1)%imgs.length; imgs[sIdx].classList.add('show'); dots[sIdx].classList.add('on'); },3000);
+</script>
+<script>
+const OWNER_WHATSAPP = "2348133338900";
+function openChat(){ window.open("https://wa.me/"+OWNER_WHATSAPP+"?text=Hello%20FEMSA,%20I%20need%20help","_blank"); }
+
+// Chat Us button
+document.querySelectorAll('.nav div')[2].onclick = openChat;
+
+// All Profile buttons
+document.querySelectorAll('#profile .row').forEach(function(row){
+  row.onclick = async function(){
+    let t = row.innerText;
+    if(t.includes('Phone number') || t.includes('Email address')){ alert(t); }
+    else if(t.includes('Upgrade account')){ alert('You are on Agent level. Contact support to upgrade.'); }
+    else if(t.includes('Withdrawal bank')){
+      let bank = prompt('Enter bank name'); if(!bank) return;
+      let acc = prompt('Enter account number'); if(!acc) return;
+      let accName = prompt('Enter account name'); if(!accName) return;
+      await db.collection('users').doc(auth.currentUser.uid).update({bank:bank,accountNumber:acc,accountName:accName});
+      alert('Withdrawal bank saved!');
+    }
+    else if(t.includes('Change password')){
+      await auth.sendPasswordResetEmail(currentUserData.email);
+      alert('Password reset link sent to '+currentUserData.email);
+    }
+    else if(t.includes('Reset transaction PIN')){
+      let pin = prompt('Enter new 4-digit PIN');
+      if(!pin || pin.length!==4){ alert('PIN must be 4 digits'); return; }
+      await db.collection('users').doc(auth.currentUser.uid).update({pin:pin});
+      alert('PIN changed successfully!');
+    }
+    else if(t.includes('Appearance')){ document.body.style.filter = document.body.style.filter ? '' : 'invert(1)'; }
+    else if(t.includes('Contact support')){ openChat(); }
+    else if(t.includes('Pricing')){ alert('FEMSA Pricing\n\nAirtime charge: 3.6%\nData: See price on each plan\nWallet funding: Free'); }
+    else if(t.includes('Frequently asked')){ alert('FAQ\n\nHow to fund wallet? Tap Add Money.\nHow to buy data? Tap Data, pick network and plan.\nNeed help? Tap Chat Us.'); }
+  };
+});
+</script>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
