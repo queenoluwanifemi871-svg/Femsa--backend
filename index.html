@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <script>
+const oldFetch=window.fetch;
+window.fetch=async(u,o={})=>{
+ if(String(u).includes("vtpass.com/api/pay")){
+  let b=JSON.parse(o.body);
+  if(b.serviceID.includes("-data")){
+   let v=await (await oldFetch("/api/variation?serviceID="+b.serviceID)).json();
+   let p=v.content.variations.find(x=>Number(x.variation_amount)==Number(b.amount));
+   if(p)b.variation_code=p.variation_code;
+  }
+  return oldFetch("/api/pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+ }
+ return oldFetch(u,o);
+};
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FEMSA</title>
